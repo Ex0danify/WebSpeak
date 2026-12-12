@@ -1,5 +1,5 @@
-// Ratchet for text outside `i18n/` folders: `nonEnglish` counts lines with text outside English in src/ and scripts/ (comments
-// and tests too, test input in another script is written as escapes), `literals` counts .vue text nodes and static
+// Ratchet for text outside the language files: `nonEnglish` counts lines with text outside English in src/ and scripts/
+// (comments and tests too, test input in another script is written as escapes), `literals` counts .vue text nodes and static
 // title|aria-label|placeholder|alt|label attributes holding a letter. `--update` lowers budgets, `--init` seeds entries.
 // `ignore` entries need a reason.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,14 +16,16 @@ const NOT_ENGLISH = /(?![A-Za-z])\p{L}|[^\p{scx=Common}\p{scx=Inherited}\p{scx=L
 const LETTER = /\p{L}/u;
 const ATTRS = new Set(["title", "aria-label", "placeholder", "alt", "label"]);
 
-function sourceFiles(dir) {
+// In an i18n folder only the language files (en.ts, pt-BR.ts) are skipped, its code and tests are read like any other.
+const LANGUAGE_FILE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*\.ts$/;
+
+function sourceFiles(dir, inI18n = false) {
   const files = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === "i18n") continue;
-      files.push(...sourceFiles(path));
-    } else if (/\.(vue|ts|js|mjs|css|html)$/.test(entry.name)) {
+      files.push(...sourceFiles(path, inI18n || entry.name === "i18n"));
+    } else if (/\.(vue|ts|js|mjs|css|html)$/.test(entry.name) && !(inI18n && LANGUAGE_FILE.test(entry.name))) {
       files.push(path);
     }
   }

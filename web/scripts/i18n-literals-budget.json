@@ -26,6 +26,10 @@
       "nonEnglish": 1,
       "literals": 0
     },
+    "src/shared/i18n/languages.test.ts": {
+      "nonEnglish": 3,
+      "literals": 0
+    },
     "src/views/DemoView.vue": {
       "nonEnglish": 1,
       "literals": 0

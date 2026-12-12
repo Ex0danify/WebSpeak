@@ -202,7 +202,7 @@ A new server event kind needs the same: `kind` and `params` on the wire, an `eve
 |---|---|
 | `npm --prefix web run check:i18n` | every language file exists in every folder, every key in every language, no duplicate declarations |
 | `npm --prefix web run check:i18n-keys` | every used key exists, every `err_*` has a gateway code and vice versa, dynamic keys are pinned, unused keys fail |
-| `npm --prefix web run check:i18n-literals` | no text outside English in `web/src` (tests included) and `web/scripts`, and no hard-coded user-visible text outside i18n files |
+| `npm --prefix web run check:i18n-literals` | no text outside English in `web/src` (tests included, language files excluded) and `web/scripts`, and no hard-coded user-visible text outside i18n files |
 | `npm run check:gateway-literals` | no text outside English in `src/`, `test/`, `e2e/`, `scripts/` |
 | `npm test` | `keyParity.test.ts` (same keys and placeholders per language, each language only in its own scripts, no untranslated value unless allowlisted), `languages.test.ts` |
 | `npm run test:e2e` | `language.matrix.spec.ts` loads the main pages in every discovered language (build the web app first) |
