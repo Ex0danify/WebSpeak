@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCjkLanguage } from "@/shared/i18n/cjkLanguages";
+import { foreignScript } from "@/shared/i18n/languageScripts";
 import { LANGUAGES as DISCOVERED, MODULE_LANGUAGES, languageCodesFound } from "@/shared/i18n/languages";
 
 // Test version of `npm run check:i18n`, scanning the language files as text because `join`, `room` and `admin` start from
@@ -127,7 +127,6 @@ describe("translation key parity", () => {
 });
 
 const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/g;
-const CJK = /[\u2e80-\u2fdf\u3000-\u303f\u3040-\u30ff\u3100-\u312f\u3190-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
 const placeholdersOf = (value: string) => [...new Set([...value.matchAll(PLACEHOLDER)].map((match) => match[1]))].sort();
 
 /** Non-default-language values that may equal their English text (brand names, units, loanwords that are the same in German).
@@ -200,10 +199,13 @@ describe("value rules", () => {
     }
   });
 
-  it.each(modules)("%s: no value of a non-CJK language contains a CJK character", (module) => {
-    for (const language of LANGUAGES.filter((code) => !isCjkLanguage(code))) {
+  it.each(modules)("%s: every language writes only in its own scripts", (module) => {
+    for (const language of LANGUAGES) {
+      const foreign = foreignScript(language);
       for (const [key, value] of Object.entries(translationsByModule[module][language])) {
-        expect(CJK.test(value), `${module}/${language}/${key} contains CJK text`).toBe(false);
+        expect(value, `${module}/${language}/${key} uses a script that languageScripts.ts does not list for ${language}`).not.toMatch(
+          foreign,
+        );
       }
     }
   });

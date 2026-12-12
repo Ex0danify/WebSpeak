@@ -107,9 +107,8 @@ function deriveMeta(code, options) {
   return { endonym, tag: code, intl, flag };
 }
 
-// Keep in step with web/src/shared/i18n/cjkLanguages.ts.
-const CJK_LANGUAGES = new Set(["zh", "ja", "ko"]);
-const CJK = /[⺀-鿿豈-﫿＀-￯가-힯]/;
+// Scripts a language writes in besides Latin. Keep in step with web/src/shared/i18n/languageScripts.ts.
+const OWN_SCRIPTS = { ja: ["Han", "Hiragana", "Katakana"], ko: ["Hangul", "Han"], zh: ["Han", "Bopomofo"] };
 
 const { code, options } = parseArgs(process.argv.slice(2));
 if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code)) fail(`"${code}" does not look like a language code (use e.g. fr, pt-BR, zh-Hant)`);
@@ -124,9 +123,10 @@ const meta = deriveMeta(code, options);
 const metaLiteral = `{ ${Object.entries(meta)
   .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
   .join(", ")} }`;
-if (CJK.test(meta.endonym) && !CJK_LANGUAGES.has(code.split("-")[0])) {
+const ownScripts = ["Common", "Inherited", "Latin", ...(OWN_SCRIPTS[code.split("-")[0]] ?? [])];
+if (new RegExp(`[^${ownScripts.map((script) => String.raw`\p{scx=${script}}`).join("")}]`, "u").test(meta.endonym)) {
   console.warn(
-    `WARN: the endonym "${meta.endonym}" contains CJK characters, which keyParity.test.ts only allows for the languages listed in web/src/shared/i18n/cjkLanguages.ts; add this one there.`,
+    `WARN: the endonym "${meta.endonym}" is written in a script that web/src/shared/i18n/languageScripts.ts does not list for ${code}. Add it there, or keyParity.test.ts rejects the translations.`,
   );
 }
 
