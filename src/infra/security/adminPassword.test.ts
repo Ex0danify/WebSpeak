@@ -18,7 +18,7 @@ describe("validateAdminPassword", () => {
   });
 
   it("counts characters, not bytes (a 12 character non-ASCII password is valid)", () => {
-    expect(validateAdminPassword("ä".repeat(12))).toBeNull();
+    expect(validateAdminPassword("\u00e4".repeat(12))).toBeNull();
   });
 });
 

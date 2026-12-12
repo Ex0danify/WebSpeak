@@ -1,6 +1,6 @@
 // The wire text the gateway sends, pinned row by row (validation, classification, router, uplink). The
-// message column is English and for logs only, optional fields ride beside it. Expected text uses escapes
-// so the files stay free of CJK characters.
+// message column is English and for logs only, optional fields ride beside it. Expected text in another
+// script uses escapes so the files stay English.
 import { describe, expect, it, vi } from "vitest";
 import { parseScreenShareMessage } from "../src/modules/screenShare/index.js";
 import { handleUplinkFrame } from "../src/modules/voice/audio/audioUplink.js";

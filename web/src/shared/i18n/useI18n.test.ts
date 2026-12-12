@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LANGUAGES } from "@/shared/i18n/languages";
 import { testKey } from "@/testSupport/testKey";
 
 // `language` is module state that is read once at import, so each test loads a
@@ -12,7 +13,6 @@ async function load(options: { stored?: string; browser?: string; languages?: st
   vi.spyOn(navigator, "languages", "get").mockReturnValue(options.languages ?? (browser ? [browser] : []));
   vi.resetModules();
   const [i18n, { translations }] = await Promise.all([import("@/shared/i18n/useI18n"), import("@/shared/i18n/common/index")]);
-  i18n.registerMessages(translations);
   return { ...i18n, translations };
 }
 
@@ -64,10 +64,10 @@ describe("language detection", () => {
 });
 
 describe("isLanguage", () => {
-  it("accepts the two supported languages and nothing else", async () => {
+  it("accepts every language that has its files and nothing else", async () => {
     const { isLanguage } = await load();
-    for (const language of ["en", "de"]) expect(isLanguage(language)).toBe(true);
-    for (const value of ["fr", "EN", "", null, undefined, 1, {}]) expect(isLanguage(value)).toBe(false);
+    for (const { code } of LANGUAGES) expect(isLanguage(code)).toBe(true);
+    for (const value of ["xx", "EN", "", null, undefined, 1, {}]) expect(isLanguage(value)).toBe(false);
   });
 });
 

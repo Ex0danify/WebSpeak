@@ -12,4 +12,3 @@ export type {
   ScreenShareViewer,
   ScreenShareWebRtcStats,
 } from "@/features/screenShare/screenShareTypes";
-export { translations as screenShareMessages } from "@/features/screenShare/i18n/index.js";

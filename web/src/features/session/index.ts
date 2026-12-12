@@ -44,4 +44,3 @@ export {
   MIN_NICKNAME_LENGTH,
 } from "@protocol";
 export { summarizeLatency, type LatencySummary } from "@/features/session/latencySummary";
-export { translations as sessionMessages } from "@/features/session/i18n/index.js";

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { findCjkCells } from "../../../test/support/cjkScan.js";
+import { findNonEnglishCells } from "../../../test/support/nonEnglishScan.js";
 import { mkdirSyncFor, useDatabaseFixture } from "../../../test/support/database.js";
 import { DATABASE_SCHEMA_VERSION, GatewayDatabase } from "./database.js";
 
@@ -65,9 +65,9 @@ describe("migrations", () => {
     }
   });
 
-  it("holds no CJK character in a new database", () => {
+  it("holds only English text in a new database", () => {
     fx.open().close();
-    expect(findCjkCells(fx.path)).toEqual([]);
+    expect(findNonEnglishCells(fx.path)).toEqual([]);
     expect(fx.open().getSettings().welcomeTexts).toEqual({});
   });
 

@@ -411,13 +411,11 @@ test.describe("event log", () => {
   });
 
   // The gateway sends the kind and the nickname and the client builds the sentence itself with t() in the page's language.
-  // `message` (Chinese) is only a fallback for an older gateway and is never shown while a translation exists.
   test("the entries follow the language of the page", async ({ page, script }) => {
     await join(page, "evt-en-self");
     await openLog(page);
     await expect(entries(page)).toHaveCount(1);
     await expect(entries(page).first()).toContainText("Connected to the server");
-    await expect(entries(page).first()).not.toContainText(/[\u4e00-\u9fff]/);
 
     const visitor = script.member("evt-en-visitor");
     await expect(entries(page).filter({ hasText: "evt-en-visitor joined the server" })).toHaveCount(1);

@@ -1,4 +1,8 @@
 {
   "ignore": [],
-  "files": {}
+  "files": {
+    "e2e/admin.spec.ts": 1,
+    "e2e/fixtures/canned-api.ts": 1,
+    "src/modules/admin/siteCopy.ts": 1
+  }
 }

@@ -113,7 +113,7 @@ describe("visibleErrorCode", () => {
     ["a..b", "A_B"],
     ["--x--", "--X--"],
     ["__x__", "X"],
-    ["ünï", "N"],
+    ["\u00fcn\u00ef", "N"],
   ])("normalizes %j to %j", (input, expected) => {
     expect(visibleErrorCode(input)).toBe(expected);
   });

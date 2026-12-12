@@ -2,12 +2,37 @@
   "ignore": [
     {
       "file": "src/views/UiGallery.vue",
-      "reason": "Dev-only component gallery, not shipped UI (i18n plan section 0.1, out of scope in section 5). English only, no CJK."
+      "reason": "Dev-only component gallery, not shipped UI (i18n plan section 0.1, out of scope in section 5). Holds an English and a German sample of each text."
     },
     {
       "file": "src/views/gallery/",
       "reason": "The sections of the dev-only component gallery, same as UiGallery.vue."
     }
   ],
-  "files": {}
+  "files": {
+    "scripts/create-language.mjs": {
+      "nonEnglish": 1,
+      "literals": 0
+    },
+    "src/features/admin/core/adminFormat.test.ts": {
+      "nonEnglish": 1,
+      "literals": 0
+    },
+    "src/features/admin/events/eventText.test.ts": {
+      "nonEnglish": 1,
+      "literals": 0
+    },
+    "src/features/admin/settings/adminServerForm.ts": {
+      "nonEnglish": 1,
+      "literals": 0
+    },
+    "src/shared/i18n/languages.test.ts": {
+      "nonEnglish": 3,
+      "literals": 0
+    },
+    "src/views/DemoView.vue": {
+      "nonEnglish": 1,
+      "literals": 0
+    }
+  }
 }

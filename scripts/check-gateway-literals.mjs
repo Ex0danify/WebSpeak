@@ -1,5 +1,6 @@
-// CJK-line budget for the gateway side (a ratchet). Counts lines with a CJK character (comments included)
-// under src/, test/, e2e/ and scripts/ and fails above the file's budget in gateway-literals-budget.json, default 0.
+// Keeps the gateway side English (a ratchet). Counts lines with text outside English (comments included) under src/,
+// test/, e2e/ and scripts/ and fails above the file's budget in gateway-literals-budget.json, default 0. Test input in
+// another script is written as `\u` escapes, so the budget holds only real text in another language.
 //
 //   npm run check:gateway-literals                   check
 //   npm run check:gateway-literals -- --update       lower budgets to the current counts
@@ -21,8 +22,9 @@ const SCOPE = ["src", "test", "e2e", "scripts"];
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git"]);
 const TEXT_FILE = /\.(ts|mts|cts|js|mjs|cjs|json|md|html|css|yml|yaml|sh|txt)$/;
 
-// CJK ideographs, kana, CJK punctuation, fullwidth forms, Hangul.
-const CJK = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]/u;
+// A letter outside A-Z, a sign that belongs to one script (the ideographic full stop, the Arabic comma) or a fullwidth form.
+// Signs every script shares, such as dashes, arrows and emoji, pass.
+const NOT_ENGLISH = /(?![A-Za-z])\p{L}|[^\p{scx=Common}\p{scx=Inherited}\p{scx=Latin}]|[\uff00-\uffef]/u;
 
 function sourceFiles(dir) {
   if (!existsSync(dir)) return [];
@@ -38,10 +40,10 @@ function sourceFiles(dir) {
   return files;
 }
 
-const countCjk = (path) =>
+const countNonEnglish = (path) =>
   readFileSync(path, "utf8")
     .split("\n")
-    .filter((line) => CJK.test(line)).length;
+    .filter((line) => NOT_ENGLISH.test(line)).length;
 
 const budget = JSON.parse(readFileSync(budgetPath, "utf8"));
 const ignored = new Set((budget.ignore ?? []).map((entry) => entry.file));
@@ -62,10 +64,10 @@ for (const file of Object.keys(budget.files)) {
 
 for (const file of files) {
   if (ignored.has(file)) continue;
-  const current = countCjk(join(root, file));
+  const current = countNonEnglish(join(root, file));
   const limit = budget.files[file] ?? 0;
   const seeding = init && !(file in budget.files);
-  if (current > limit && !seeding) problems.push(`${file}: ${current} CJK line(s) exceed budget ${limit}`);
+  if (current > limit && !seeding) problems.push(`${file}: ${current} non-English line(s) exceed budget ${limit}`);
   else if (current < limit) lowered.push({ file, from: limit, to: current });
   if (update && !problems.length) {
     if (file in budget.files) {
@@ -93,5 +95,5 @@ if (update) {
   for (const change of lowered)
     console.log(`below budget: ${change.file} ${change.to} < ${change.from} (run check:gateway-literals -- --update)`);
   const total = Object.values(budget.files).reduce((sum, n) => sum + n, 0);
-  console.log(`OK: gateway literal budget (${Object.keys(budget.files).length} file(s), ${total} CJK line(s) allowed)`);
+  console.log(`OK: gateway literal budget (${Object.keys(budget.files).length} file(s), ${total} non-English line(s) allowed)`);
 }

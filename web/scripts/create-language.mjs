@@ -107,10 +107,6 @@ function deriveMeta(code, options) {
   return { endonym, tag: code, intl, flag };
 }
 
-// Keep in step with web/src/shared/i18n/cjkLanguages.ts.
-const CJK_LANGUAGES = new Set(["zh", "ja", "ko"]);
-const CJK = /[⺀-鿿豈-﫿＀-￯가-힯]/;
-
 const { code, options } = parseArgs(process.argv.slice(2));
 if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code)) fail(`"${code}" does not look like a language code (use e.g. fr, pt-BR, zh-Hant)`);
 if (code === DEFAULT_LANGUAGE) fail(`"${DEFAULT_LANGUAGE}" is the default language and already exists`);
@@ -124,11 +120,6 @@ const meta = deriveMeta(code, options);
 const metaLiteral = `{ ${Object.entries(meta)
   .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
   .join(", ")} }`;
-if (CJK.test(meta.endonym) && !CJK_LANGUAGES.has(code.split("-")[0])) {
-  console.warn(
-    `WARN: the endonym "${meta.endonym}" contains CJK characters, which keyParity.test.ts only allows for the languages listed in web/src/shared/i18n/cjkLanguages.ts; add this one there.`,
-  );
-}
 
 // A code that is not an identifier (pt-BR) or is a reserved word (is, as, in ...) is exported as `default`, collectTranslations
 // reads either.

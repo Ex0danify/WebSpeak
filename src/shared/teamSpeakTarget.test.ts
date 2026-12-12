@@ -39,7 +39,7 @@ describe("parseTeamSpeakTarget", () => {
     ["a query", "example.com?x=1"],
     ["a backslash", "example.com\\x"],
     ["whitespace inside the host", "exa mple.com"],
-    ["a host with unicode", "exämple.com"],
+    ["a host with unicode", "ex\u00e4mple.com"],
     ["a host longer than 255 characters", `${"a".repeat(256)}.com`],
   ])("rejects %s", (_name, input) => {
     expect(() => parseTeamSpeakTarget(input)).toThrow(InvalidTeamSpeakTargetError);

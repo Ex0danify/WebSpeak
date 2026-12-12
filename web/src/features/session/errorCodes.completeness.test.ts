@@ -20,6 +20,7 @@ import {
 import { CONNECTION_FAILURE_CODES, errorKey } from "@/features/session/sessionErrors";
 import { resolveText } from "@/shared/i18n/localizedText";
 import { useI18n } from "@/shared/i18n/useI18n";
+import { LANGUAGES } from "@/shared/i18n/languages";
 
 function expectKey(key: string) {
   expect(translations.en[key], `en ${key}`).toBeTruthy();
@@ -70,9 +71,9 @@ describe("error code completeness", () => {
     }
   });
 
-  it("renders in both languages without a placeholder left over", () => {
+  it("renders in every language without a placeholder left over", () => {
     const { setLanguage } = useI18n();
-    for (const language of ["en", "de"]) {
+    for (const { code: language } of LANGUAGES) {
       setLanguage(language);
       for (const code of CONNECTION_FAILURE_CODES) {
         const rendered = resolveText(connectionFailureMessage(code));

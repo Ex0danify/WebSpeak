@@ -11,7 +11,7 @@ function parts(payload: string): string[] {
 
 describe("encryptSecret / decryptSecret", () => {
   it("round trips text, including non-ASCII and separators", () => {
-    for (const value of ["hunter2", "pässwörd ✓", "a:b:c", "x".repeat(10_000)]) {
+    for (const value of ["hunter2", "p\u00e4ssw\u00f6rd \u2713", "a:b:c", "x".repeat(10_000)]) {
       expect(decryptSecret(encryptSecret(value, key), key)).toBe(value);
     }
   });

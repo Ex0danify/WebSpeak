@@ -93,6 +93,6 @@ describe("isValidTeamSpeakPort", () => {
   it("accepts 1 to 65535 with surrounding spaces and rejects everything else", () => {
     expect(isValidTeamSpeakPort("1")).toBe(true);
     expect(isValidTeamSpeakPort(" 65535 ")).toBe(true);
-    for (const value of ["0", "65536", "", " ", "1e3", "1_000", "٣"]) expect(isValidTeamSpeakPort(value)).toBe(false);
+    for (const value of ["0", "65536", "", " ", "1e3", "1_000", "\u0663"]) expect(isValidTeamSpeakPort(value)).toBe(false);
   });
 });

@@ -33,5 +33,5 @@ describe("parseAdminBootstrap", () => {
 
 describe("validateAdminUsername", () => {
   it.each(["admin", "a", "Ops_1", "x".repeat(64)])("accepts %s", (name) => expect(validateAdminUsername(name)).toBeNull());
-  it.each(["", "x".repeat(65), "a b", "a/b", "ä", "a:b"])("rejects %j", (name) => expect(validateAdminUsername(name)).not.toBeNull());
+  it.each(["", "x".repeat(65), "a b", "a/b", "\u00e4", "a:b"])("rejects %j", (name) => expect(validateAdminUsername(name)).not.toBeNull());
 });

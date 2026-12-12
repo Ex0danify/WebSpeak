@@ -3,7 +3,6 @@ export { default as JoinFooter } from "@/features/join/JoinFooter.vue";
 export { default as JoinHeader } from "@/features/join/JoinHeader.vue";
 export { default as JoinHero } from "@/features/join/JoinHero.vue";
 export { useJoinForm, type UseJoinFormOptions } from "@/features/join/useJoinForm";
-export { translations as joinMessages } from "@/features/join/i18n";
 export { useJoinIdentity, type UseJoinIdentityOptions } from "@/features/join/useJoinIdentity";
 export { useJoinScreen, type UseJoinScreenOptions } from "@/features/join/useJoinScreen";
 export { useJoinFormStore } from "@/features/join/stores/joinFormStore";

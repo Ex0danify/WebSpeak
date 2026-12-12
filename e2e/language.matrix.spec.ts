@@ -2,12 +2,12 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { installVoiceFixture } from "./fixtures/scripted-gateway";
 import { discoveredLanguages, loadFolder } from "./helpers/translations";
-import { isCjkLanguage } from "../web/src/shared/i18n/cjkLanguages";
+import { foreignScript } from "../web/src/shared/i18n/languageScripts";
 import { TEST_ADMIN_PASSWORD } from "../test/support/gateway";
 
 // Every discovered language (a loop over the list, so a new one is covered with no edit) shows the finished states in its own
 // words. Expected text comes from the language files. Besides that it asserts the absence of defects, meaning a message key or
-// `err_CODE`, a CJK character, an unfilled `{{placeholder}}` or a wrong `<html lang>` on screen.
+// `err_CODE`, text in a script the language does not write in, an unfilled `{{placeholder}}` or a wrong `<html lang>` on screen.
 
 // The chat tabs and the member tree sit on other tabs of the phone layout, so the matrix runs on desktop.
 
@@ -26,19 +26,17 @@ const catalogs = Object.fromEntries(
 const tagOf = async (code: string): Promise<string> =>
   ((await import(`../web/src/shared/i18n/common/${code}.ts`)) as { meta: { tag: string } }).meta.tag;
 
-const CJK = new RegExp("[\\u2e80-\\u9fff\\uac00-\\ud7af\\uf900-\\ufaff\\uff00-\\uffef\\u3040-\\u30ff]");
-
 function fill(template: string, params: Record<string, string> = {}): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => params[name] ?? "");
 }
 
-/** The visible page must hold no key name, no CJK (outside a CJK language), no placeholder. */
+/** The visible page must hold no key name, no script the language does not write in, no placeholder. */
 async function expectCleanPage(page: Page, tag: string): Promise<void> {
   await expect(page.locator("html")).toHaveAttribute("lang", tag);
   const text = await page.locator("body").innerText();
   expect(text, "a raw err_ key").not.toMatch(/\berr_[A-Z_]+\b/);
   expect(text, "an unfilled placeholder").not.toContain("{{");
-  if (!isCjkLanguage(tag)) expect(text, "CJK text").not.toMatch(CJK);
+  expect(text, "text in another script").not.toMatch(foreignScript(tag));
   const keys = new Set(Object.values(catalogs).flatMap((byLanguage) => Object.keys(byLanguage.en ?? {})));
   const stray = text
     .split(/\s+/)
