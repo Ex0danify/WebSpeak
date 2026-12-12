@@ -3,7 +3,7 @@ import { text, type LocalizedText, type MaybeLocalizedText } from "@/shared/i18n
 import { SCREEN_SHARE_NEGOTIATION_TIMEOUT_MS, getScreenShareIceServers } from "@/features/session";
 import type { ScreenShareOutputSettings, ScreenShareStream } from "@/features/screenShare/screenShareTypes";
 import type { ScreenShareMessage } from "@protocol";
-import { configureScreenShareVideoSender, preferScreenShareCodecs } from "@/features/screenShare/screenShareSender";
+import { configureScreenShareVideoSender, isSpareNativeCandidate, preferScreenShareCodecs } from "@/features/screenShare/screenShareSender";
 import type { useScreenShareStats } from "@/features/screenShare/useScreenShareStats";
 
 /** Closure state and store refs the peer lifecycle works on. The maps are owned by `useScreenSharePeers`
@@ -109,6 +109,7 @@ export function createScreenSharePeerLifecycle(ctx: ScreenSharePeerContext) {
     peer.onicecandidate = (event) => {
       if (!event.candidate) return;
       const candidate = event.candidate;
+      if (peerId.startsWith("ts-viewer-") && isSpareNativeCandidate(candidate)) return;
       ctx.send({
         type: "screenShareSignal",
         streamId,
