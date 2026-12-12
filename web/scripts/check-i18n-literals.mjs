@@ -16,8 +16,13 @@ const NOT_ENGLISH = /(?![A-Za-z])\p{L}|[^\p{scx=Common}\p{scx=Inherited}\p{scx=L
 const LETTER = /\p{L}/u;
 const ATTRS = new Set(["title", "aria-label", "placeholder", "alt", "label"]);
 
-// In an i18n folder only the language files (en.ts, pt-BR.ts) are skipped, its code and tests are read like any other.
-const LANGUAGE_FILE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*\.ts$/;
+// The languages are the files in shared/i18n/common, where each one exports its `meta`. In an i18n folder only their files are
+// skipped, code and tests there are read like any other.
+const LANGUAGE_FILES = new Set(
+  readdirSync(join(root, "src", "shared", "i18n", "common")).filter(
+    (name) => name.endsWith(".ts") && name !== "index.ts" && !name.endsWith(".test.ts"),
+  ),
+);
 
 function sourceFiles(dir, inI18n = false) {
   const files = [];
@@ -25,7 +30,7 @@ function sourceFiles(dir, inI18n = false) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
       files.push(...sourceFiles(path, inI18n || entry.name === "i18n"));
-    } else if (/\.(vue|ts|js|mjs|css|html)$/.test(entry.name) && !(inI18n && LANGUAGE_FILE.test(entry.name))) {
+    } else if (/\.(vue|ts|js|mjs|css|html)$/.test(entry.name) && !(inI18n && LANGUAGE_FILES.has(entry.name))) {
       files.push(path);
     }
   }

@@ -156,7 +156,7 @@ Strings live in `web/src/features/<feature>/i18n/{en,de}.ts` and `web/src/shared
    - Follow the English string's punctuation per key.
    - Leave `TeamSpeak`, `SkySpeak`, `WebRTC`, `WebSocket`, `Opus`, `RNNoise` and acronyms such as `VOX` untranslated.
    - Pick one word per concept and use it everywhere (channel, member, whisper, poke, away, mute, identity, relay, screen share, kick, ban, ...). Look at how `de` does it.
-   - Write only in the language's own scripts. Every language may use Latin, for names such as TeamSpeak. A language written in another script, such as Russian in Cyrillic, needs an entry in `web/src/shared/i18n/languageScripts.ts` first (`zh`, `ja` and `ko` are already listed). The parity test and the language matrix reject any other script.
+   - Write only in the language's own script, the one `Intl` gives as usual for its code (Cyrillic for `ru`, Han and kana for `ja`). A script subtag picks another one (`sr-Latn`). Every language may also use Latin, for names such as TeamSpeak. The parity test and the language matrix reject any other script (`web/src/shared/i18n/languageScripts.ts`).
 
 3. Words that really are identical to English (brand names, loanwords) go in the `SAME_AS_ENGLISH` set in `web/src/shared/i18n/keyParity.test.ts`, as `module.key`. Each entry needs a reason in review.
 

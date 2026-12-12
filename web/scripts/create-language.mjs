@@ -107,9 +107,6 @@ function deriveMeta(code, options) {
   return { endonym, tag: code, intl, flag };
 }
 
-// Scripts a language writes in besides Latin. Keep in step with web/src/shared/i18n/languageScripts.ts.
-const OWN_SCRIPTS = { ja: ["Han", "Hiragana", "Katakana"], ko: ["Hangul", "Han"], zh: ["Han", "Bopomofo"] };
-
 const { code, options } = parseArgs(process.argv.slice(2));
 if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code)) fail(`"${code}" does not look like a language code (use e.g. fr, pt-BR, zh-Hant)`);
 if (code === DEFAULT_LANGUAGE) fail(`"${DEFAULT_LANGUAGE}" is the default language and already exists`);
@@ -123,12 +120,6 @@ const meta = deriveMeta(code, options);
 const metaLiteral = `{ ${Object.entries(meta)
   .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
   .join(", ")} }`;
-const ownScripts = ["Common", "Inherited", "Latin", ...(OWN_SCRIPTS[code.split("-")[0]] ?? [])];
-if (new RegExp(`[^${ownScripts.map((script) => String.raw`\p{scx=${script}}`).join("")}]`, "u").test(meta.endonym)) {
-  console.warn(
-    `WARN: the endonym "${meta.endonym}" is written in a script that web/src/shared/i18n/languageScripts.ts does not list for ${code}. Add it there, or keyParity.test.ts rejects the translations.`,
-  );
-}
 
 // A code that is not an identifier (pt-BR) or is a reserved word (is, as, in ...) is exported as `default`, collectTranslations
 // reads either.
