@@ -131,7 +131,7 @@ gateway --{ code, params?, message (English, logs only) }--> browser --t("err_<C
 - **Dates, numbers, units, durations and lists** go through `useFormat()` (`Intl`; `date`, `time`, `dateTime`, `number`, `percent`, `unit`, `duration`, `list`, `relative`), never string building such as `"3 " + "minutes"`. There is no plural helper: counts are phrased neutrally (`Members: 3`).
 - **TeamSpeak-originated text** (channel and nickname, chat text, kick reasons) is user data and is shown raw. It never enters a catalog.
 - **Admin-authored content** (the welcome text) is stored per language in the database, not in the i18n files. It lives in the `welcome_texts` table. Defaults live in `src/modules/admin/siteCopy.ts`; a language without one falls back to `en`.
-- **No CJK characters** anywhere in code, comments, logs, tests or docs. Everything internal is English. The only exception is the translation files of a CJK language (see below).
+- **Everything internal is English**: code, comments, logs, tests and docs. Text in other languages lives in the translation files. Test input in another script is written as `\u` escapes. The few lines of real text in another language outside them, such as the German default welcome text, are counted in the literal budgets (see Checks).
 
 Strings live in `web/src/features/<feature>/i18n/{en,de}.ts` and `web/src/shared/i18n/common/`. The modules are `common`, `join`, `room`, `chat` (`room/chat`), `session`, `screenShare`, `voice`, `admin` and `demo`.
 
@@ -156,7 +156,7 @@ Strings live in `web/src/features/<feature>/i18n/{en,de}.ts` and `web/src/shared
    - Follow the English string's punctuation per key.
    - Leave `TeamSpeak`, `SkySpeak`, `WebRTC`, `WebSocket`, `Opus`, `RNNoise` and acronyms such as `VOX` untranslated.
    - Pick one word per concept and use it everywhere (channel, member, whisper, poke, away, mute, identity, relay, screen share, kick, ban, ...). Look at how `de` does it.
-   - No CJK characters, unless the language itself is CJK (`zh`, `ja`, `ko`, listed in `web/src/shared/i18n/cjkLanguages.ts`; add a new CJK language there). The parity test rejects them for every other language.
+   - Write only in the language's own scripts. Every language may use Latin, for names such as TeamSpeak. A language written in another script, such as Russian in Cyrillic, needs an entry in `web/src/shared/i18n/languageScripts.ts` first (`zh`, `ja` and `ko` are already listed). The parity test and the language matrix reject any other script.
 
 3. Words that really are identical to English (brand names, loanwords) go in the `SAME_AS_ENGLISH` set in `web/src/shared/i18n/keyParity.test.ts`, as `module.key`. Each entry needs a reason in review.
 
@@ -202,9 +202,9 @@ A new server event kind needs the same: `kind` and `params` on the wire, an `eve
 |---|---|
 | `npm --prefix web run check:i18n` | every language file exists in every folder, every key in every language, no duplicate declarations |
 | `npm --prefix web run check:i18n-keys` | every used key exists, every `err_*` has a gateway code and vice versa, dynamic keys are pinned, unused keys fail |
-| `npm --prefix web run check:i18n-literals` | no CJK and no hard-coded user-visible text outside i18n files |
-| `npm run check:gateway-literals` | no CJK in `src/`, `test/`, `e2e/`, `scripts/` |
-| `npm test` | `keyParity.test.ts` (same keys and placeholders per language, no CJK outside the CJK languages, no untranslated value unless allowlisted), `languages.test.ts` |
+| `npm --prefix web run check:i18n-literals` | no text outside English in `web/src` (tests included) and `web/scripts`, and no hard-coded user-visible text outside i18n files |
+| `npm run check:gateway-literals` | no text outside English in `src/`, `test/`, `e2e/`, `scripts/` |
+| `npm test` | `keyParity.test.ts` (same keys and placeholders per language, each language only in its own scripts, no untranslated value unless allowlisted), `languages.test.ts` |
 | `npm run test:e2e` | `language.matrix.spec.ts` loads the main pages in every discovered language (build the web app first) |
 
 The first four run inside the `build` scripts.
