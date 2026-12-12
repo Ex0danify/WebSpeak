@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SCREEN_SHARE_ERROR_CODES } from "@protocol";
 import { resolveText } from "@/shared/i18n/localizedText";
 import { useI18n } from "@/shared/i18n/useI18n";
+import { LANGUAGES } from "@/shared/i18n/languages";
 import { translations } from "@/features/screenShare/i18n";
 import { screenShareErrorMessage } from "@/features/screenShare/screenShareErrors";
 
@@ -25,7 +26,7 @@ describe("screen share error texts", () => {
   it("falls back to the generic text for an unknown code and renders without placeholders", () => {
     expect(screenShareErrorMessage("SOMETHING_NEW")).toEqual({ key: "screenShareOperationFailed" });
     const { setLanguage } = useI18n();
-    for (const language of ["en", "de"]) {
+    for (const { code: language } of LANGUAGES) {
       setLanguage(language);
       for (const code of SCREEN_SHARE_ERROR_CODES)
         expect(resolveText(screenShareErrorMessage(code, { detail: "x" })), `${language} ${code}`).not.toMatch(/\{\{|^err_/);
