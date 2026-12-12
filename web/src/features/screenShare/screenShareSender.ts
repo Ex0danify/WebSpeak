@@ -35,6 +35,17 @@ export async function configureScreenShareVideoSender(
   }
 }
 
+/** A TeamSpeak client never answers unless the offer is send-only and has an audio section, even a silent one. */
+export function shapeNativeViewerOffer(peer: RTCPeerConnection, localStream: MediaStream | null): void {
+  if (!localStream?.getTracks().some((track) => track.kind === "audio")) peer.addTransceiver("audio");
+  for (const transceiver of peer.getTransceivers()) transceiver.direction = "sendonly";
+}
+
+/** The client bundles everything into one transport, and candidates beyond it trip the server's flood protection. */
+export function isSpareNativeCandidate(candidate: RTCIceCandidate): boolean {
+  return (candidate.sdpMLineIndex ?? 0) > 0 || candidate.candidate.split(" ")[1] === "2";
+}
+
 export function preferScreenShareCodecs(peer: RTCPeerConnection): void {
   const transceiver = peer
     .getTransceivers()

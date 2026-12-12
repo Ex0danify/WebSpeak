@@ -1,5 +1,6 @@
 import type { Ref } from "vue";
 import { text } from "@/shared/i18n/localizedText";
+import { shapeNativeViewerOffer } from "@/features/screenShare/screenShareSender";
 import type { ScreenShareSignal, ScreenShareStream } from "@/features/screenShare/screenShareTypes";
 import type { ScreenSharePeerContext, createScreenSharePeerLifecycle } from "@/features/screenShare/screenSharePeerLifecycle";
 
@@ -65,6 +66,7 @@ export function createScreenShareSignalling(ctx: ScreenShareSignallingContext) {
     closeScreenSharePeer(peerId);
     const peer = createScreenSharePeer(streamId, peerId, "owner");
     try {
+      shapeNativeViewerOffer(peer, ctx.localStream());
       const offer = await peer.createOffer();
       await peer.setLocalDescription(offer);
       armScreenSharePeerTimer(peerId);

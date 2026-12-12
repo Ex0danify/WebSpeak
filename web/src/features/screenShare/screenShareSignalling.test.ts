@@ -1,7 +1,7 @@
 // The signalling of useScreenSharePeers (screenShareSignalling.ts) on stub peers: viewer and native-viewer
 // offers and incoming signals. Wire messages and error keys are pinned as they are today.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FakeRTCPeerConnection, type BrowserStubs } from "@/testSupport/browserStubs";
+import { FakeMediaStream, FakeMediaStreamTrack, FakeRTCPeerConnection, type BrowserStubs } from "@/testSupport/browserStubs";
 import { installPeerEnvironment, makeStream, setupPeers } from "@/testSupport/screenSharePeers";
 
 let stubs: BrowserStubs;
@@ -124,6 +124,43 @@ describe("startNativeScreenShareViewer", () => {
       { type: "screenShareSignal", streamId: "mine", targetPeerId: "ts-viewer-1", signal: { kind: "offer", sdp: "fake-offer" } },
       { type: "screenShareSignal", streamId: "mine", targetPeerId: "ts-viewer-1", signal: { kind: "offer", sdp: "fake-offer" } },
     ]);
+  });
+
+  it.each([
+    { share: "without audio", tracks: ["video"], added: [["audio"]] },
+    { share: "with audio", tracks: ["video", "audio"], added: [] },
+  ])("shapes a send-only offer with an audio section for a share $share", async ({ tracks, added }) => {
+    const context = setupPeers();
+    const media = tracks.map((kind) => new FakeMediaStreamTrack(kind as "audio" | "video"));
+    await context.capture(new FakeMediaStream(media) as unknown as MediaStream);
+    register(context, { streamId: "mine", ownerPeerId: "me" });
+    context.store.screenShareActiveStreamId = "mine";
+    const transceiver = { direction: "sendrecv", sender: { track: null }, receiver: { track: null } };
+    vi.spyOn(FakeRTCPeerConnection.prototype, "getTransceivers").mockReturnValue([transceiver]);
+    const addTransceiver = vi.spyOn(FakeRTCPeerConnection.prototype, "addTransceiver");
+
+    await context.module.startNativeScreenShareViewer("mine", "ts-viewer-1");
+
+    expect(addTransceiver.mock.calls).toEqual(added);
+    expect(transceiver.direction).toBe("sendonly");
+  });
+
+  it("sends a native viewer only the candidates of the bundled transport", async () => {
+    const context = setupPeers();
+    register(context, { streamId: "mine", ownerPeerId: "me" });
+    context.store.screenShareActiveStreamId = "mine";
+    await context.module.startNativeScreenShareViewer("mine", "ts-viewer-1");
+    context.sent.length = 0;
+    const emit = context.peers[0].onicecandidate as unknown as (event: { candidate: object }) => void;
+    for (const [component, sdpMLineIndex] of [
+      [1, 0],
+      [2, 0],
+      [1, 1],
+    ]) {
+      emit({ candidate: { candidate: `candidate:0 ${component} UDP 1 host 9 typ host`, sdpMid: String(sdpMLineIndex), sdpMLineIndex } });
+    }
+
+    expect(signals(context)).toMatchObject([{ signal: { candidate: "candidate:0 1 UDP 1 host 9 typ host", sdpMLineIndex: 0 } }]);
   });
 
   it("fails only that viewer's peer when the offer cannot be created", async () => {
