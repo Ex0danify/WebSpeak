@@ -10,7 +10,6 @@ export { DEFAULT_VOX_THRESHOLD, MIC_LEVEL_GAIN } from "@/features/voice/audioCon
 export { VOX_DB_MAX, VOX_DB_MIN, dbToVox, formatVoxDb, levelToShare, releaseLevel, voxToDb } from "@/features/voice/voxScale";
 export { useVoiceAudioStore, type AccompanimentErrorCode } from "@/features/voice/stores/voiceAudioStore";
 export { normalizeMicrophoneFailure, microphoneErrorText } from "@/features/voice/voiceErrors";
-export { translations as voiceMessages } from "@/features/voice/i18n/index.js";
 export type {
   AudioInputDevice,
   AudioOutputDevice,

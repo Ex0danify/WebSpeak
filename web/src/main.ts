@@ -10,35 +10,6 @@ import { clientRoutes } from "@/views/clientRoutes";
 import AdminView from "@/views/AdminView.vue";
 import DemoView from "@/views/DemoView.vue";
 import "@/shared/services/theme.js";
-import { registerMessages } from "@/shared/i18n/useI18n.js";
-import { translations as commonMessages } from "@/shared/i18n/common/index.js";
-import { translations as roomMessages } from "@/features/room/i18n/index.js";
-import { joinMessages } from "@/features/join";
-import { adminConnectionMessages, adminErrorMessages, adminMessages } from "@/features/admin";
-import { demoMessages } from "@/features/demo";
-import { sessionMessages } from "@/features/session";
-import { screenShareMessages } from "@/features/screenShare";
-import { voiceMessages } from "@/features/voice";
-import { channelEditMessages, chatMessages, profileMessages } from "@/features/room";
-import { identityMessages } from "@/features/identity";
-
-for (const messages of [
-  commonMessages,
-  roomMessages,
-  joinMessages,
-  identityMessages,
-  adminMessages,
-  adminConnectionMessages,
-  adminErrorMessages,
-  demoMessages,
-  sessionMessages,
-  screenShareMessages,
-  voiceMessages,
-  chatMessages,
-  profileMessages,
-  channelEditMessages,
-])
-  registerMessages(messages);
 
 const BASELINE_WIDTH = 1920;
 const BASELINE_HEIGHT = 1080;

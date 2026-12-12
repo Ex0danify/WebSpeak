@@ -21,7 +21,7 @@ The browser talks to the gateway over one WebSocket (`modules/voice`) and a few 
 
 ```
 web/src/
-  main.ts, App.vue            # bootstrap: router, Pinia, registers every i18n module
+  main.ts, App.vue            # bootstrap: router, Pinia
   views/                      # one route = one file; composes features, owns no logic
     ClientLayout.vue          # parent route of join and room: calls useRoomSession() once and provides it
     JoinView, RoomView, AdminView, DemoView, UiGallery (dev only, sections in gallery/)

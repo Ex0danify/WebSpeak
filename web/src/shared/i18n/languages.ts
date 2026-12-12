@@ -35,14 +35,23 @@ export function buildLanguages(modules: ModuleLanguages, metas: Readonly<Record<
     .map((code) => ({ code, ...metas[code]! }));
 }
 
-// Every i18n module's index.ts and the shared `meta` of each language. Eager: they are in the main chunk
-// anyway (main.ts registers them), and a lazy glob would emit a chunk per language file.
-const moduleFiles = import.meta.glob<{ translations: Record<string, unknown> }>("../../**/i18n/**/index.ts", { eager: true });
+// Every i18n module's index.ts and the shared `meta` of each language. Eager: useI18n registers every module at startup, and a
+// lazy glob would emit a chunk per language file.
+const moduleFiles = import.meta.glob<{ translations: Record<string, Record<string, string>> }>("../../**/i18n/**/index.ts", {
+  eager: true,
+});
 const metaFiles = import.meta.glob<{ meta?: LanguageMeta }>(["./common/*.ts", "!./common/index.ts"], { eager: true });
 
 export const MODULE_LANGUAGES: ModuleLanguages = Object.fromEntries(
   Object.entries(moduleFiles).map(([path, module]) => [path, Object.keys(module.translations)]),
 );
+
+const isCommon = (path: string) => path.endsWith("/i18n/common/index.ts");
+
+/** Every module's translations, `common` first. A feature's i18n folder is all it takes to be registered (useI18n). */
+export const MODULE_TRANSLATIONS: readonly Record<string, Record<string, string>>[] = Object.entries(moduleFiles)
+  .sort(([a], [b]) => Number(isCommon(b)) - Number(isCommon(a)) || a.localeCompare(b))
+  .map(([, module]) => module.translations);
 
 const metas: Record<string, LanguageMeta | undefined> = Object.fromEntries(
   Object.entries(metaFiles).map(([path, module]) => [path.slice("./common/".length, -3), module.meta]),

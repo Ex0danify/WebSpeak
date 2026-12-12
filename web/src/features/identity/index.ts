@@ -20,4 +20,3 @@ export {
 export { default as IdentityPicker } from "@/features/identity/IdentityPicker.vue";
 export { default as IdentityManagerDialog } from "@/features/identity/IdentityManagerDialog.vue";
 export { default as IdentityLevelDialog } from "@/features/identity/IdentityLevelDialog.vue";
-export { translations as identityMessages } from "@/features/identity/i18n";

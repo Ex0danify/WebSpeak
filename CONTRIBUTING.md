@@ -181,7 +181,7 @@ Nothing else is edited: each module's `index.ts` globs its folder, and `web/src/
 2. Add it to **every** language file of that folder, with the same `{{placeholders}}`.
 3. Use it with `t('key', { name })` in a template or script, or `text('key', params)` when a store or composable must hold it.
 4. Keys built at runtime go through a typed builder returning `MessageKey` and are listed in `web/scripts/i18n-dynamic-keys.json`.
-5. A key family with no owner gets a new `features/<name>/i18n/` folder: `en.ts`, `de.ts` (copy the `satisfies Record<string, string>` and `MessageCatalog` block of an existing folder), an `index.ts` that globs the folder, and one entry in the module list in `web/src/main.ts` and `web/src/testSetup.ts`.
+5. A key family with no owner gets a new `features/<name>/i18n/` folder: one file per language (copy the `satisfies Record<string, string>` and `MessageCatalog` block of an existing folder) and an `index.ts` that globs the folder. Nothing registers it, `useI18n` picks up every i18n folder with an `index.ts`.
 
 Wording changes to an existing `en` or `de` string are separate commits titled `copy(i18n): ...` with the reason.
 

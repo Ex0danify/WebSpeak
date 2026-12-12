@@ -21,9 +21,6 @@ export { default as AudioSettingsDialog } from "@/features/room/audioSettings/Au
 export { useAudioSettingsPanel } from "@/features/room/audioSettings/useAudioSettingsPanel";
 export { default as ChatPanel } from "@/features/room/chat/ChatPanel.vue";
 export { useChat } from "@/features/room/chat/useChat";
-export { translations as chatMessages } from "@/features/room/chat/i18n/index.js";
-export { translations as profileMessages } from "@/features/room/profile/i18n/index.js";
-export { translations as channelEditMessages } from "@/features/room/channelEdit/i18n/index.js";
 export { default as ChannelEditLayer } from "@/features/room/channelEdit/ChannelEditLayer.vue";
 export { useChannelEditor } from "@/features/room/channelEdit/useChannelEditor";
 export { provideChannelEdit } from "@/features/room/channelEditApi";

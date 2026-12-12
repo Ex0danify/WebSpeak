@@ -1,5 +1,5 @@
 import { ref, watch } from "vue";
-import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageInfo, type Language } from "@/shared/i18n/languages.js";
+import { DEFAULT_LANGUAGE, LANGUAGES, MODULE_TRANSLATIONS, isLanguage, languageInfo, type Language } from "@/shared/i18n/languages.js";
 import type { MessageKey } from "@/shared/i18n/messageKeys.js";
 import { APP_NAME } from "@/shared/lib/brand.js";
 import { readStorage, writeStorage } from "@/shared/services/safeStorage.js";
@@ -8,12 +8,12 @@ const STORAGE_KEY = "skyspeak:language";
 
 type Messages = Record<string, Record<string, string>>;
 
-// Screens own their translation modules and register them at startup (main.ts, the Vitest setup file), so this file imports no
-// screen. A key lives in exactly one module, so t() tries each in registration order instead of merging into a copy that goes
-// stale when a test adds to a source object. Register `common` first.
-const registry: Messages[] = [];
+// Every i18n module is found by its folder (languages.ts), so a new feature registers nothing and this file imports no screen.
+// A key lives in exactly one module, so t() tries each in turn instead of merging into a copy that goes stale when a test adds
+// to a source object.
+const registry: Messages[] = [...MODULE_TRANSLATIONS];
 
-/** Add a translation module (one object per language) to the lookup. Registering the same object twice is a no-op. */
+/** Add a module that has no i18n folder (a test's own keys). Registering the same object twice is a no-op. */
 export function registerMessages(messages: Messages): void {
   if (registry.includes(messages)) return;
   registry.push(messages);
@@ -70,15 +70,13 @@ watch(language, applyDocumentLanguage, { flush: "sync" });
 const siteTitle = ref("");
 const DEFAULT_SITE_NAME = APP_NAME;
 
-/**
- * Tab title and description meta in the active language. Runs again when a module registers, the first call is before
- * main.ts registers any text.
- */
+/** Tab title and description meta in the active language. */
 function applyDocumentText() {
-  if (typeof document === "undefined" || registry.length === 0) return;
+  if (typeof document === "undefined") return;
   document.title = siteTitle.value || t("appTitle");
   document.querySelector('meta[name="description"]')?.setAttribute("content", t("appDescription"));
 }
+applyDocumentText();
 watch([language, siteTitle], applyDocumentText, { flush: "sync" });
 
 /** Let the public config's site name replace the app title in the tab. The default name counts as "not set". */
