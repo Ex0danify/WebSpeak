@@ -1,5 +1,5 @@
 // The signalling of useScreenSharePeers (screenShareSignalling.ts) on stub peers: viewer and native-viewer
-// offers and incoming signals. Wire messages and Chinese error texts are pinned as they are today.
+// offers and incoming signals. Wire messages and error keys are pinned as they are today.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeRTCPeerConnection, type BrowserStubs } from "@/testSupport/browserStubs";
 import { installPeerEnvironment, makeStream, setupPeers } from "@/testSupport/screenSharePeers";

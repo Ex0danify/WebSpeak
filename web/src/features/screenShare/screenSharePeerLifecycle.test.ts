@@ -1,5 +1,5 @@
 // The peer lifecycle of useScreenSharePeers (screenSharePeerLifecycle.ts) on stub peers: peer events, owner
-// peers, codec preference and closing. Wire messages and Chinese error texts are pinned as they are today.
+// peers, codec preference and closing. Wire messages and error keys are pinned as they are today.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeMediaStream, FakeMediaStreamTrack, FakeRTCPeerConnection, type BrowserStubs } from "@/testSupport/browserStubs";
 import { StatsPeer, displayStream, installPeerEnvironment, makeStream, setupPeers } from "@/testSupport/screenSharePeers";
