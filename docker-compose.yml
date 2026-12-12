@@ -2,7 +2,7 @@ services:
   skyspeak:
     # Pinned on purpose, since below 1.0 a new version can break the configuration and the database.
     # release-please moves the tag with each release.
-    image: ex0danify/skyspeak:0.12.0 # x-release-please-version
+    image: ex0danify/skyspeak:0.12.1 # x-release-please-version
     restart: unless-stopped
     user: "${SKYSPEAK_UID:?}:${SKYSPEAK_GID:?}"
     # SkySpeak needs to reach a TeamSpeak server running on the same host.
