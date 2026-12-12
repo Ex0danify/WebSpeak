@@ -31,8 +31,8 @@ describe("avatarInitial", () => {
   it.each([
     ["alice", "A"],
     ["  bob", "B"],
-    ["ärger", "Ä"],
-    ["張三", "張"],
+    ["\u00e4rger", "\u00c4"],
+    ["\u5f35\u4e09", "\u5f35"],
   ])("uses the first visible character of %j", (name, initial) => {
     expect(avatarInitial(name)).toBe(initial);
   });

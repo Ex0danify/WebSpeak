@@ -1,19 +1,20 @@
 import { DatabaseSync } from "node:sqlite";
 
-const CJK = /[\u2e80-\u2fdf\u3000-\u303f\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
+// Same rule as check-gateway-literals.mjs.
+const NOT_ENGLISH = /(?![A-Za-z])\p{L}|[^\p{scx=Common}\p{scx=Inherited}\p{scx=Latin}]|[\uff00-\uffef]/u;
 
-export interface CjkCell {
+export interface NonEnglishCell {
   table: string;
   column: string;
   rowid: number;
   value: string;
 }
 
-/** Every text cell of every table (the SQLite internals excluded) that holds a CJK character. */
-export function findCjkCells(file: string): CjkCell[] {
+/** Every text cell of every table (the SQLite internals excluded) that holds text outside English. */
+export function findNonEnglishCells(file: string): NonEnglishCell[] {
   const raw = new DatabaseSync(file, { readOnly: true });
   try {
-    const found: CjkCell[] = [];
+    const found: NonEnglishCell[] = [];
     const tables = raw
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
       .all() as Array<{ name: string }>;
@@ -23,7 +24,7 @@ export function findCjkCells(file: string): CjkCell[] {
       for (const row of rows) {
         for (const column of columns) {
           const value = row[column.name];
-          if (typeof value === "string" && CJK.test(value))
+          if (typeof value === "string" && NOT_ENGLISH.test(value))
             found.push({ table: name, column: column.name, rowid: Number(row.rowid_), value });
         }
       }

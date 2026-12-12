@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parsePingLatency } from "./networkProbe.js";
 
 // Reply lines as printed by `ping` on each system. Non-ASCII text is written as escapes so the
-// repository stays free of CJK characters. The non-English Windows lines follow the documented
+// repository stays English. The non-English Windows lines follow the documented
 // localized formats and are not captured from those systems.
 const REPLY_LINES: Array<[string, string, number | null]> = [
   ["Linux", "64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=12.3 ms", 12.3],

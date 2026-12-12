@@ -41,7 +41,7 @@ describe("parseLicenseChain", () => {
 
   it("counts the issuer in bytes, not characters", () => {
     const blocks = parseLicenseChain(chain(block(0, [0, 0, 0, 0, 0xc3, 0xa9, 0]), block(32, [])));
-    expect(blocks[0].issuer).toBe("é");
+    expect(blocks[0].issuer).toBe("\u00e9");
     expect(blocks).toHaveLength(2);
   });
 
